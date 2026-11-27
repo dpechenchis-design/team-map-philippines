@@ -9,11 +9,13 @@ you want one shared live map.
 
 ## Install
 
-Copy this folder into your skills directory:
-
 ```bash
-cp -R philippines-team-map ~/.claude/skills/
+git clone https://github.com/dpechenchis-design/team-map-philippines.git \
+  ~/.claude/skills/philippines-team-map
 ```
+
+No git? Use **Code → Download ZIP** on GitHub, unzip it, and rename the
+folder to `philippines-team-map` inside `~/.claude/skills/`.
 
 Then in Claude Code, just ask for it:
 
@@ -26,9 +28,9 @@ what to call it, and what admin password you want, then build and open it.
 
 ## Sharing it with someone else
 
-Send them `philippines-team-map.zip`. They unzip it into `~/.claude/skills/`
-and run the same command. Everyone gets their own copy, their own admin
-password and their own database — nothing is shared with you.
+Send the repo link. Everyone who installs it gets their own copy, their own
+admin password and their own database — nothing is shared with you, and
+nothing points back at your Supabase project.
 
 ## What's inside
 
