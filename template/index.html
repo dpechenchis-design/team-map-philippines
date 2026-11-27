@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Team Map</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s-7-7.5-7-13a7 7 0 0 1 14 0c0 5.5-7 13-7 13z" />
+          <circle cx="12" cy="9" r="2.5" />
+        </svg>
+      </div>
+      <div>
+        <h1>Our Team Map</h1>
+        <p>Our team across the Philippines</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-ghost" id="adminBadge" type="button">Admin</button>
+      <a class="btn-ghost" href="clients.html">Client view</a>
+      <button class="btn-primary" id="openFormBtn">
+        <span>+</span> Add yourself
+      </button>
+    </div>
+  </header>
+
+  <div class="mode-note" id="modeNote" hidden>
+    <strong>Local mode.</strong> Entries are saved in this browser only &mdash; nobody else can see
+    them. Add your Supabase project to <code>config.js</code> to share one live map with the team.
+  </div>
+
+  <main class="layout">
+    <div id="map" class="map" aria-label="Map of the Philippines"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h2>Members <span id="memberCount">(0)</span></h2>
+        <button class="icon-btn" id="toggleSidebarBtn" aria-label="Collapse list">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+      <ul class="member-list" id="memberList"></ul>
+      <div class="empty-state" id="emptyState">
+        <p>No one here yet. Click "Add yourself" to be the first on the map.</p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Add member panel -->
+  <div class="form-panel" id="formPanel" hidden>
+    <div class="form-header">
+      <h2>Add yourself to the map</h2>
+      <button class="icon-btn" id="closeFormBtn" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <form id="memberForm" class="form-body">
+      <section class="step">
+        <div class="step-title"><span class="step-num">1</span> Choose your region</div>
+        <label class="field">
+          <select id="regionSelect" required></select>
+        </label>
+        <p class="hint">Drag the pin on the map to refine the spot.</p>
+      </section>
+
+      <section class="step">
+        <div class="step-title"><span class="step-num">2</span> About you</div>
+
+        <label class="field">
+          <span class="label">Photo</span>
+          <div class="photo-upload">
+            <div class="photo-preview" id="photoPreview" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div class="photo-actions">
+              <input type="file" accept="image/*" id="photoInput" hidden />
+              <button type="button" class="btn-secondary" id="photoBtn">Upload photo</button>
+              <button type="button" class="btn-link" id="photoClearBtn" hidden>Remove</button>
+            </div>
+          </div>
+        </label>
+
+        <label class="field">
+          <span class="label">Your name <span class="req">*</span></span>
+          <input type="text" id="nameInput" placeholder="What's your name?" required />
+        </label>
+
+        <label class="field">
+          <span class="label">Who are you and what do you do? <span class="req">*</span></span>
+          <input type="text" id="roleInput" placeholder="Your role and what you do" required />
+        </label>
+
+        <label class="field">
+          <span class="label">Description</span>
+          <textarea id="descInput" rows="3" placeholder="Tell us a bit about yourself"></textarea>
+        </label>
+
+        <label class="field">
+          <span class="label">Fun fact</span>
+          <input type="text" id="funFactInput" placeholder="An interesting fact about you" />
+        </label>
+
+        <label class="field">
+          <span class="label">What can people reach out to you about?</span>
+          <textarea id="askInput" rows="2" placeholder="Topics, questions, projects, etc."></textarea>
+        </label>
+      </section>
+
+      <section class="step">
+        <div class="step-title"><span class="step-num">3</span> Client &amp; results</div>
+
+        <label class="field">
+          <span class="label">Client you work with</span>
+          <input type="text" id="clientInput" placeholder="Client name or project" />
+        </label>
+
+        <label class="field">
+          <span class="label">Point A &mdash; before</span>
+          <textarea id="pointAInput" rows="2" placeholder="Where the client was when you started"></textarea>
+        </label>
+
+        <label class="field">
+          <span class="label">Point B &mdash; after</span>
+          <textarea id="pointBInput" rows="2" placeholder="Where the client is now"></textarea>
+        </label>
+      </section>
+
+      <section class="step">
+        <div class="step-title"><span class="step-num">4</span> Confirm</div>
+        <button type="submit" class="btn-primary btn-block" id="submitBtn">Add to map</button>
+      </section>
+    </form>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="shared.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
